@@ -1,0 +1,17 @@
+# Synthetic ordering policy for portfolio fixtures.
+version: demo-v1
+required_fields: [patient_id, draw_date, items]
+supported: [CBC, CBC_DIFF, BMP, LIPID, HBA1C, TSH, TSH_REFLEX, UA]
+duplicate_decision: reject
+conflicts:
+  - [CBC, CBC_DIFF]
+  - [TSH, TSH_REFLEX]
+fasting_required: [LIPID]
+references:
+  TSH:
+    - {min_age: 0, max_age: 17, sex: any, profile: demo-tsh-pediatric}
+    - {min_age: 18, max_age: 130, sex: female, profile: demo-tsh-adult-female}
+    - {min_age: 18, max_age: 130, sex: male, profile: demo-tsh-adult-male}
+  TSH_REFLEX:
+    - {min_age: 18, max_age: 130, sex: female, profile: demo-tsh-reflex-adult-female}
+    - {min_age: 18, max_age: 130, sex: male, profile: demo-tsh-reflex-adult-male}
