@@ -136,7 +136,21 @@ python3 scripts/evaluate.py runs/held-out.jsonl --final-acceptance > runs/held-o
 
 TP、FP 和 FN 按项目出现次数统计。TN 按面板计数。保留集 JSONL 的 SHA-256 为 `5ef5cfa8cb1a021125704b14fb140cbddb462b96b49ead267bc76f49dbae94fd`。
 
-人工耗时对比待测。使用同一批 20 单，分别计时逐项核对与审核页处理，记录两轮原始时长。
+### 20 单人工审核计时
+
+使用 [固定的 20 份合成面板](scripts/fixtures/review-timing.json)。手工方式逐项核对原文和规则，记录结论、理由及需要更正的字段。队列方式在真实 Agent 审核页核对同一份原文、提取结果和规则提示，提交同样的结论。两组各 10 单，顺序为手工 A → 队列 B → 队列 A → 手工 B，让两种方式各有一组先做。每组从点开始计到点完成，队列预填在计时前完成。每阶段内连续处理，阶段之间可停顿。
+
+本地启动一套独立的合成审核队列。完成上方本地启动章节的 `.env` 配置后执行。
+
+```bash
+LAB_EXTRACTOR=fixture LAB_HTTP_PORT=3032 LAB_GRPC_PORT=50055 MOCK_LIS_PORT=3033 \
+  docker compose -p lab-review-timing up -d --build --wait
+python3 scripts/review_timing.py --agent http://127.0.0.1:3032
+```
+
+浏览器打开 `http://127.0.0.1:3004/`。手工阶段填写全部 10 单并提交。队列阶段点开每单的 **Original request**，统一填写审核人 `timing-reviewer` 和简短理由。需要修改时，把核实信息填到提取 JSON 对应字段，再点 **Save changes and approve**。队列清空后点 **结束本组**。
+
+四个阶段完成后，页面显示总用时和正确数，可下载 `review-timing.json`。脚本将相同的记录写入 `runs/review-timing.json`，其中有每阶段原始用时和每单结果。正确数按结论及修改字段核对。人工实测结果待填。
 
 ## 两分钟演示
 

@@ -1,0 +1,178 @@
+[
+  {
+    "id": "A01",
+    "input": "Study case: A01\nPatient: synthetic-timing-a01\nDraw date: 2025-06-01\nAge: 42\nSex: female\nFasting: yes\nTests: CBC, BMP\nAge: 43",
+    "expected": {
+      "action": "approve",
+      "changes": {}
+    }
+  },
+  {
+    "id": "A02",
+    "input": "Study case: A02\nDraw date: 2025-06-02\nAge: 42\nSex: female\nFasting: yes\nTests: UA, HBA1C\nVerified supplement: patient_id=synthetic-timing-a02",
+    "expected": {
+      "action": "modify",
+      "changes": {
+        "patient_id": "synthetic-timing-a02"
+      }
+    }
+  },
+  {
+    "id": "A03",
+    "input": "Study case: A03\nPatient: synthetic-timing-a03\nDraw date: 2025-06-03\nAge: 42\nSex: female\nFasting: yes\nTests: TSH, TSH_REFLEX\nFasting: no",
+    "expected": {
+      "action": "reject",
+      "changes": {}
+    }
+  },
+  {
+    "id": "A04",
+    "input": "Study case: A04\nPatient: synthetic-timing-a04\nDraw date: 2025-06-04\nAge: 42\nSex: male\nFasting: yes\nTests: CBC_DIFF, HBA1C\nFasting: no",
+    "expected": {
+      "action": "approve",
+      "changes": {}
+    }
+  },
+  {
+    "id": "A05",
+    "input": "Study case: A05\nPatient: synthetic-timing-a05\nDraw date: 2025-06-05\nAge: 33\nSex: female\nTests: LIPID, BMP\nVerified supplement: fasting=yes",
+    "expected": {
+      "action": "modify",
+      "changes": {
+        "fasting": "yes"
+      }
+    }
+  },
+  {
+    "id": "A06",
+    "input": "Study case: A06\nPatient: synthetic-timing-a06\nDraw date: 2025-06-06\nAge: 42\nSex: female\nFasting: yes\nTests: UA, BMP, BMP\nAge: 41",
+    "expected": {
+      "action": "reject",
+      "changes": {}
+    }
+  },
+  {
+    "id": "A07",
+    "input": "Study case: A07\nPatient: synthetic-timing-a07\nDraw date: 2025-06-07\nAge: 56\nFasting: yes\nTests: TSH, CBC\nVerified supplement: sex=female",
+    "expected": {
+      "action": "modify",
+      "changes": {
+        "sex": "female"
+      }
+    }
+  },
+  {
+    "id": "A08",
+    "input": "Study case: A08\nPatient: synthetic-timing-a08\nDraw date: 2025-06-08\nAge: 29\nSex: female\nFasting: yes\nTests: UA, BMP\nSex: male",
+    "expected": {
+      "action": "approve",
+      "changes": {}
+    }
+  },
+  {
+    "id": "A09",
+    "input": "Study case: A09\nPatient: synthetic-timing-a09\nAge: 42\nSex: female\nFasting: yes\nTests: CBC, HBA1C\nVerified supplement: draw_date=2025-06-09",
+    "expected": {
+      "action": "modify",
+      "changes": {
+        "draw_date": "2025-06-09"
+      }
+    }
+  },
+  {
+    "id": "A10",
+    "input": "Study case: A10\nDraw date: 2025-06-10\nAge: 57\nSex: female\nFasting: yes\nTests: UA, HBA1C",
+    "expected": {
+      "action": "reject",
+      "changes": {}
+    }
+  },
+  {
+    "id": "B01",
+    "input": "Study case: B01\nPatient: synthetic-timing-b01\nDraw date: 2025-06-01\nAge: 42\nSex: female\nFasting: yes\nTests: CBC, CBC_DIFF\nFasting: no",
+    "expected": {
+      "action": "reject",
+      "changes": {}
+    }
+  },
+  {
+    "id": "B02",
+    "input": "Study case: B02\nPatient: synthetic-timing-b02\nDraw date: 2025-06-02\nAge: 31\nSex: female\nFasting: yes\nTests: UA, CBC\nFasting: no",
+    "expected": {
+      "action": "approve",
+      "changes": {}
+    }
+  },
+  {
+    "id": "B03",
+    "input": "Study case: B03\nPatient: synthetic-timing-b03\nDraw date: 2025-06-03\nAge: 52\nSex: female\nTests: LIPID, HBA1C\nVerified supplement: fasting=yes",
+    "expected": {
+      "action": "modify",
+      "changes": {
+        "fasting": "yes"
+      }
+    }
+  },
+  {
+    "id": "B04",
+    "input": "Study case: B04\nDraw date: 2025-06-04\nAge: 42\nSex: female\nFasting: yes\nTests: UA, BMP\nVerified supplement: patient_id=synthetic-timing-b04",
+    "expected": {
+      "action": "modify",
+      "changes": {
+        "patient_id": "synthetic-timing-b04"
+      }
+    }
+  },
+  {
+    "id": "B05",
+    "input": "Study case: B05\nPatient: synthetic-timing-b05\nDraw date: 2025-06-05\nAge: 42\nSex: male\nFasting: yes\nTests: HBA1C, BMP\nAge: 45",
+    "expected": {
+      "action": "approve",
+      "changes": {}
+    }
+  },
+  {
+    "id": "B06",
+    "input": "Study case: B06\nPatient: synthetic-timing-b06\nDraw date: 2025-06-06\nAge: 42\nSex: female\nFasting: yes\nTests: CBC, CBC, UA\nAge: 44",
+    "expected": {
+      "action": "reject",
+      "changes": {}
+    }
+  },
+  {
+    "id": "B07",
+    "input": "Study case: B07\nPatient: synthetic-timing-b07\nDraw date: 2025-06-07\nSex: male\nFasting: yes\nTests: TSH_REFLEX, BMP\nVerified supplement: age_years=37",
+    "expected": {
+      "action": "modify",
+      "changes": {
+        "age_years": 37
+      }
+    }
+  },
+  {
+    "id": "B08",
+    "input": "Study case: B08\nPatient: synthetic-timing-b08\nDraw date: 2025-06-08\nAge: 50\nSex: male\nFasting: yes\nTests: CBC, HBA1C\nSex: female",
+    "expected": {
+      "action": "approve",
+      "changes": {}
+    }
+  },
+  {
+    "id": "B09",
+    "input": "Study case: B09\nPatient: synthetic-timing-b09\nAge: 42\nSex: female\nFasting: yes\nTests: UA, CBC_DIFF",
+    "expected": {
+      "action": "reject",
+      "changes": {}
+    }
+  },
+  {
+    "id": "B10",
+    "input": "Study case: B10\nPatient: synthetic-timing-b10\nAge: 42\nSex: female\nFasting: yes\nTests: CBC_DIFF, BMP\nVerified supplement: draw_date=2025-06-10",
+    "expected": {
+      "action": "modify",
+      "changes": {
+        "draw_date": "2025-06-10"
+      }
+    }
+  }
+]
