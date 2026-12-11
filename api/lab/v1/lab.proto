@@ -1,0 +1,13 @@
+syntax = "proto3";
+package lab.v1;
+
+option go_package = "github.com/zbchen0129-crypto/lab-ordering-agent/api/lab/v1;labv1";
+
+service LabOrdering {
+  rpc Health(HealthRequest) returns (HealthResponse);
+}
+
+message HealthRequest {}
+message HealthResponse {
+  string status = 1;
+}

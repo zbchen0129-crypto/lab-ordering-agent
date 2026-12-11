@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${LAB_DB_PASSWORD:?set LAB_DB_PASSWORD in .env}
+      POSTGRES_DB: lab
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d lab"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+  mock-lis:
+    build:
+      context: .
+      args:
+        SERVICE: mock-lis
+    environment:
+      MOCK_LIS_DATABASE_URL: postgres://lab:${LAB_DB_PASSWORD:?set LAB_DB_PASSWORD in .env}@postgres:5432/lab?sslmode=disable
+    ports:
+      - "127.0.0.1:${MOCK_LIS_PORT:-3001}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/service", "-healthcheck"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+  lab-agent:
+    build:
+      context: .
+      args:
+        SERVICE: lab-agent
+    environment:
+      DATABASE_URL: postgres://lab:${LAB_DB_PASSWORD:?set LAB_DB_PASSWORD in .env}@postgres:5432/lab?sslmode=disable
+      MOCK_LIS_URL: http://mock-lis:3000
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+    ports:
+      - "${LAB_HTTP_BIND:-127.0.0.1}:${LAB_HTTP_PORT:-3000}:3000"
+      - "127.0.0.1:${LAB_GRPC_PORT:-50051}:50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mock-lis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/service", "-healthcheck"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  pgdata:

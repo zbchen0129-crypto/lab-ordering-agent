@@ -1,0 +1,6 @@
+type: google.api.Service
+config_version: 3
+http:
+  rules:
+    - selector: lab.v1.LabOrdering.Health
+      get: /v1/health
