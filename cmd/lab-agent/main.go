@@ -15,6 +15,9 @@ import (
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	labv1 "github.com/zbchen0129-crypto/lab-ordering-agent/api/lab/v1"
+	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/extract"
+	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/fixtures"
+	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/rules"
 	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/service"
 	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/store"
 	"google.golang.org/grpc"
@@ -75,6 +78,22 @@ func run() error {
 	}
 	defer db.Close()
 
+	engine, err := loadRules()
+	if err != nil {
+		return err
+	}
+	extractor, err := loadExtractor()
+	if err != nil {
+		return err
+	}
+	svc := &service.Server{
+		DB: db, Workflow: store.Workflow{Pool: db, Rules: engine},
+		Extractor: extractor, LIS: store.LIS{
+			BaseURL: os.Getenv("MOCK_LIS_URL"), Client: &http.Client{Timeout: 2 * time.Second},
+		},
+	}
+	go deliver(ctx, svc)
+
 	listener, err := net.Listen("tcp", ":50051")
 	if err != nil {
 		return err
@@ -82,7 +101,7 @@ func run() error {
 	defer listener.Close()
 	grpcServer := grpc.NewServer()
 	defer grpcServer.Stop()
-	labv1.RegisterLabOrderingServer(grpcServer, &service.Server{DB: db})
+	labv1.RegisterLabOrderingServer(grpcServer, svc)
 
 	conn, err := grpc.NewClient(
 		"127.0.0.1:50051", grpc.WithTransportCredentials(insecure.NewCredentials()),
@@ -95,8 +114,11 @@ func run() error {
 	if err := labv1.RegisterLabOrderingHandler(ctx, gateway, conn); err != nil {
 		return err
 	}
+	mux := http.NewServeMux()
+	svc.AttachReviews(mux)
+	mux.Handle("/", gateway)
 	httpServer := &http.Server{
-		Addr: ":3000", Handler: gateway, ReadHeaderTimeout: 5 * time.Second,
+		Addr: ":3000", Handler: mux, ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout: 15 * time.Second, WriteTimeout: 45 * time.Second, IdleTimeout: time.Minute,
 	}
 
@@ -114,5 +136,59 @@ func run() error {
 		deadline, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		return httpServer.Shutdown(deadline)
+	}
+}
+
+func loadRules() (*rules.Engine, error) {
+	path := os.Getenv("LAB_RULES_FILE")
+	if path == "" {
+		return rules.Demo()
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return rules.Load(data)
+}
+
+func loadExtractor() (extract.Extractor, error) {
+	switch os.Getenv("LAB_EXTRACTOR") {
+	case "fixture":
+		return fixtures.Extractor{}, nil
+	case "", "openai":
+		model, err := extract.FromEnvironment(nil)
+		if errors.Is(err, extract.ErrUnavailable) {
+			slog.Info("panel extraction requires configuration")
+			return nil, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		return model, nil
+	default:
+		return nil, errors.New("LAB_EXTRACTOR must be openai or fixture")
+	}
+}
+
+func deliver(ctx context.Context, svc *service.Server) {
+	ticker := time.NewTicker(200 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			for ctx.Err() == nil {
+				attempt, cancel := context.WithTimeout(ctx, 4*time.Second)
+				processed, err := svc.Workflow.Deliver(attempt, svc.LIS, "")
+				cancel()
+				if err != nil {
+					slog.WarnContext(ctx, "LIS delivery worker deferred batch")
+				}
+				if err != nil || !processed {
+					break
+				}
+			}
+		}
 	}
 }

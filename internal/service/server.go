@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/extract"
+	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/store"
 	"time"
 
 	labv1 "github.com/zbchen0129-crypto/lab-ordering-agent/api/lab/v1"
@@ -15,7 +17,10 @@ type Database interface {
 
 type Server struct {
 	labv1.UnimplementedLabOrderingServer
-	DB Database
+	DB        Database
+	Workflow  store.Workflow
+	Extractor extract.Extractor
+	LIS       store.LIS
 }
 
 func (s *Server) Health(ctx context.Context, _ *labv1.HealthRequest) (*labv1.HealthResponse, error) {

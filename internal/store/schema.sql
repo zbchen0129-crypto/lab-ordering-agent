@@ -48,3 +48,5 @@ CREATE TABLE IF NOT EXISTS audit_events (
 );
 
 CREATE INDEX IF NOT EXISTS audit_events_panel ON audit_events (panel_id, id);
+
+ALTER TABLE panels ADD COLUMN IF NOT EXISTS decision JSONB;

@@ -19,7 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	LabOrdering_Health_FullMethodName = "/lab.v1.LabOrdering/Health"
+	LabOrdering_Health_FullMethodName        = "/lab.v1.LabOrdering/Health"
+	LabOrdering_SubmitPanel_FullMethodName   = "/lab.v1.LabOrdering/SubmitPanel"
+	LabOrdering_GetPanel_FullMethodName      = "/lab.v1.LabOrdering/GetPanel"
+	LabOrdering_GetOrderAudit_FullMethodName = "/lab.v1.LabOrdering/GetOrderAudit"
 )
 
 // LabOrderingClient is the client API for LabOrdering service.
@@ -27,6 +30,9 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type LabOrderingClient interface {
 	Health(ctx context.Context, in *HealthRequest, opts ...grpc.CallOption) (*HealthResponse, error)
+	SubmitPanel(ctx context.Context, in *SubmitPanelRequest, opts ...grpc.CallOption) (*PanelStatus, error)
+	GetPanel(ctx context.Context, in *GetPanelRequest, opts ...grpc.CallOption) (*PanelStatus, error)
+	GetOrderAudit(ctx context.Context, in *GetOrderAuditRequest, opts ...grpc.CallOption) (*OrderAudit, error)
 }
 
 type labOrderingClient struct {
@@ -47,11 +53,44 @@ func (c *labOrderingClient) Health(ctx context.Context, in *HealthRequest, opts 
 	return out, nil
 }
 
+func (c *labOrderingClient) SubmitPanel(ctx context.Context, in *SubmitPanelRequest, opts ...grpc.CallOption) (*PanelStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PanelStatus)
+	err := c.cc.Invoke(ctx, LabOrdering_SubmitPanel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *labOrderingClient) GetPanel(ctx context.Context, in *GetPanelRequest, opts ...grpc.CallOption) (*PanelStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PanelStatus)
+	err := c.cc.Invoke(ctx, LabOrdering_GetPanel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *labOrderingClient) GetOrderAudit(ctx context.Context, in *GetOrderAuditRequest, opts ...grpc.CallOption) (*OrderAudit, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrderAudit)
+	err := c.cc.Invoke(ctx, LabOrdering_GetOrderAudit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // LabOrderingServer is the server API for LabOrdering service.
 // All implementations must embed UnimplementedLabOrderingServer
 // for forward compatibility.
 type LabOrderingServer interface {
 	Health(context.Context, *HealthRequest) (*HealthResponse, error)
+	SubmitPanel(context.Context, *SubmitPanelRequest) (*PanelStatus, error)
+	GetPanel(context.Context, *GetPanelRequest) (*PanelStatus, error)
+	GetOrderAudit(context.Context, *GetOrderAuditRequest) (*OrderAudit, error)
 	mustEmbedUnimplementedLabOrderingServer()
 }
 
@@ -64,6 +103,15 @@ type UnimplementedLabOrderingServer struct{}
 
 func (UnimplementedLabOrderingServer) Health(context.Context, *HealthRequest) (*HealthResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Health not implemented")
+}
+func (UnimplementedLabOrderingServer) SubmitPanel(context.Context, *SubmitPanelRequest) (*PanelStatus, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SubmitPanel not implemented")
+}
+func (UnimplementedLabOrderingServer) GetPanel(context.Context, *GetPanelRequest) (*PanelStatus, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetPanel not implemented")
+}
+func (UnimplementedLabOrderingServer) GetOrderAudit(context.Context, *GetOrderAuditRequest) (*OrderAudit, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetOrderAudit not implemented")
 }
 func (UnimplementedLabOrderingServer) mustEmbedUnimplementedLabOrderingServer() {}
 func (UnimplementedLabOrderingServer) testEmbeddedByValue()                     {}
@@ -104,6 +152,60 @@ func _LabOrdering_Health_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _LabOrdering_SubmitPanel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SubmitPanelRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LabOrderingServer).SubmitPanel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LabOrdering_SubmitPanel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LabOrderingServer).SubmitPanel(ctx, req.(*SubmitPanelRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _LabOrdering_GetPanel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPanelRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LabOrderingServer).GetPanel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LabOrdering_GetPanel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LabOrderingServer).GetPanel(ctx, req.(*GetPanelRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _LabOrdering_GetOrderAudit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetOrderAuditRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LabOrderingServer).GetOrderAudit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LabOrdering_GetOrderAudit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LabOrderingServer).GetOrderAudit(ctx, req.(*GetOrderAuditRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // LabOrdering_ServiceDesc is the grpc.ServiceDesc for LabOrdering service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -114,6 +216,18 @@ var LabOrdering_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Health",
 			Handler:    _LabOrdering_Health_Handler,
+		},
+		{
+			MethodName: "SubmitPanel",
+			Handler:    _LabOrdering_SubmitPanel_Handler,
+		},
+		{
+			MethodName: "GetPanel",
+			Handler:    _LabOrdering_GetPanel_Handler,
+		},
+		{
+			MethodName: "GetOrderAudit",
+			Handler:    _LabOrdering_GetOrderAudit_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

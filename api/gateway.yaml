@@ -4,3 +4,10 @@ http:
   rules:
     - selector: lab.v1.LabOrdering.Health
       get: /v1/health
+    - selector: lab.v1.LabOrdering.SubmitPanel
+      post: /v1/panels
+      body: "*"
+    - selector: lab.v1.LabOrdering.GetPanel
+      get: /v1/panels/{panel_id}
+    - selector: lab.v1.LabOrdering.GetOrderAudit
+      get: /v1/orders/{order_id}/audit

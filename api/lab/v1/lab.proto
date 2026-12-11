@@ -1,13 +1,40 @@
 syntax = "proto3";
 package lab.v1;
 
+import "google/protobuf/struct.proto";
+
 option go_package = "github.com/zbchen0129-crypto/lab-ordering-agent/api/lab/v1;labv1";
 
 service LabOrdering {
   rpc Health(HealthRequest) returns (HealthResponse);
+  rpc SubmitPanel(SubmitPanelRequest) returns (PanelStatus);
+  rpc GetPanel(GetPanelRequest) returns (PanelStatus);
+  rpc GetOrderAudit(GetOrderAuditRequest) returns (OrderAudit);
 }
 
 message HealthRequest {}
-message HealthResponse {
-  string status = 1;
+message HealthResponse { string status = 1; }
+
+message SubmitPanelRequest { string text = 1; }
+message GetPanelRequest { string panel_id = 1; }
+
+message PanelStatus {
+  string panel_id = 1;
+  string state = 2;
+  string order_id = 3;
+  google.protobuf.Struct extraction = 4;
+  google.protobuf.Struct decision = 5;
+  double llm_ms = 6;
+}
+
+message GetOrderAuditRequest { string order_id = 1; }
+message AuditEvent {
+  string kind = 1;
+  string actor = 2;
+  string occurred_at = 3;
+  google.protobuf.Struct details = 4;
+}
+message OrderAudit {
+  string order_id = 1;
+  repeated AuditEvent events = 2;
 }

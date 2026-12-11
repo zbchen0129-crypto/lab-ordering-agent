@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab order review</title>
+<style>
+:root { color-scheme: light; font: 16px system-ui; color: #203134; background: #f1f5f4; }
+body { max-width: 58rem; margin: 0 auto; padding: 1.6rem 1rem 4rem; }
+article { background: white; border: 1px solid #c8d8d5; padding: 1.15rem; margin: 1rem 0; border-radius: .6rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f8f7; padding: .8rem; }
+label { display: block; margin-top: .7rem; font-weight: 600; }
+input, textarea { box-sizing: border-box; padding: .55rem; width: 100%; color: inherit; border: 1px solid #8fa5a0; border-radius: .35rem; }
+textarea { min-height: 8rem; font: .9rem monospace; }
+button { margin: .8rem .4rem 0 0; padding: .55rem .9rem; border: 1px solid #1f6156; border-radius: .35rem; color: #1f6156; background: white; cursor: pointer; }
+button[value=modify] { background: #1f6156; color: white; }
+code { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Lab order review</h1>
+{{range .}}
+<article>
+<h2><code>{{.PanelID}}</code></h2>
+<details><summary>Original request</summary><pre>{{.Input}}</pre></details>
+<details open><summary>Rule findings</summary><pre>{{pretty .Decision}}</pre></details>
+<form method="post" action="/review/{{.PanelID}}">
+<label>Reviewer <input name="reviewer" required maxlength="100"></label>
+<label>Review reason <input name="note" required maxlength="1000"></label>
+<label>Extracted fields <textarea name="extraction" spellcheck="false" rows="12">{{pretty .Extraction}}</textarea></label>
+<button name="action" value="approve">Approve</button>
+<button name="action" value="modify">Save changes and approve</button>
+<button name="action" value="reject">Reject</button>
+</form>
+</article>
+{{else}}<p>No pending orders.</p>{{end}}
+</body>
+</html>

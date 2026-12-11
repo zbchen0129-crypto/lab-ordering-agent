@@ -9,6 +9,7 @@ package labv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -101,16 +102,381 @@ func (x *HealthResponse) GetStatus() string {
 	return ""
 }
 
+type SubmitPanelRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Text          string                 `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SubmitPanelRequest) Reset() {
+	*x = SubmitPanelRequest{}
+	mi := &file_api_lab_v1_lab_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubmitPanelRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubmitPanelRequest) ProtoMessage() {}
+
+func (x *SubmitPanelRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_lab_v1_lab_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubmitPanelRequest.ProtoReflect.Descriptor instead.
+func (*SubmitPanelRequest) Descriptor() ([]byte, []int) {
+	return file_api_lab_v1_lab_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SubmitPanelRequest) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+type GetPanelRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PanelId       string                 `protobuf:"bytes,1,opt,name=panel_id,json=panelId,proto3" json:"panel_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPanelRequest) Reset() {
+	*x = GetPanelRequest{}
+	mi := &file_api_lab_v1_lab_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPanelRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPanelRequest) ProtoMessage() {}
+
+func (x *GetPanelRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_lab_v1_lab_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPanelRequest.ProtoReflect.Descriptor instead.
+func (*GetPanelRequest) Descriptor() ([]byte, []int) {
+	return file_api_lab_v1_lab_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *GetPanelRequest) GetPanelId() string {
+	if x != nil {
+		return x.PanelId
+	}
+	return ""
+}
+
+type PanelStatus struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PanelId       string                 `protobuf:"bytes,1,opt,name=panel_id,json=panelId,proto3" json:"panel_id,omitempty"`
+	State         string                 `protobuf:"bytes,2,opt,name=state,proto3" json:"state,omitempty"`
+	OrderId       string                 `protobuf:"bytes,3,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	Extraction    *structpb.Struct       `protobuf:"bytes,4,opt,name=extraction,proto3" json:"extraction,omitempty"`
+	Decision      *structpb.Struct       `protobuf:"bytes,5,opt,name=decision,proto3" json:"decision,omitempty"`
+	LlmMs         float64                `protobuf:"fixed64,6,opt,name=llm_ms,json=llmMs,proto3" json:"llm_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PanelStatus) Reset() {
+	*x = PanelStatus{}
+	mi := &file_api_lab_v1_lab_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PanelStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PanelStatus) ProtoMessage() {}
+
+func (x *PanelStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_api_lab_v1_lab_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PanelStatus.ProtoReflect.Descriptor instead.
+func (*PanelStatus) Descriptor() ([]byte, []int) {
+	return file_api_lab_v1_lab_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *PanelStatus) GetPanelId() string {
+	if x != nil {
+		return x.PanelId
+	}
+	return ""
+}
+
+func (x *PanelStatus) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *PanelStatus) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *PanelStatus) GetExtraction() *structpb.Struct {
+	if x != nil {
+		return x.Extraction
+	}
+	return nil
+}
+
+func (x *PanelStatus) GetDecision() *structpb.Struct {
+	if x != nil {
+		return x.Decision
+	}
+	return nil
+}
+
+func (x *PanelStatus) GetLlmMs() float64 {
+	if x != nil {
+		return x.LlmMs
+	}
+	return 0
+}
+
+type GetOrderAuditRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOrderAuditRequest) Reset() {
+	*x = GetOrderAuditRequest{}
+	mi := &file_api_lab_v1_lab_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOrderAuditRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOrderAuditRequest) ProtoMessage() {}
+
+func (x *GetOrderAuditRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_lab_v1_lab_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOrderAuditRequest.ProtoReflect.Descriptor instead.
+func (*GetOrderAuditRequest) Descriptor() ([]byte, []int) {
+	return file_api_lab_v1_lab_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetOrderAuditRequest) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+type AuditEvent struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Actor         string                 `protobuf:"bytes,2,opt,name=actor,proto3" json:"actor,omitempty"`
+	OccurredAt    string                 `protobuf:"bytes,3,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	Details       *structpb.Struct       `protobuf:"bytes,4,opt,name=details,proto3" json:"details,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuditEvent) Reset() {
+	*x = AuditEvent{}
+	mi := &file_api_lab_v1_lab_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuditEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuditEvent) ProtoMessage() {}
+
+func (x *AuditEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_api_lab_v1_lab_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuditEvent.ProtoReflect.Descriptor instead.
+func (*AuditEvent) Descriptor() ([]byte, []int) {
+	return file_api_lab_v1_lab_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *AuditEvent) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *AuditEvent) GetActor() string {
+	if x != nil {
+		return x.Actor
+	}
+	return ""
+}
+
+func (x *AuditEvent) GetOccurredAt() string {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return ""
+}
+
+func (x *AuditEvent) GetDetails() *structpb.Struct {
+	if x != nil {
+		return x.Details
+	}
+	return nil
+}
+
+type OrderAudit struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	Events        []*AuditEvent          `protobuf:"bytes,2,rep,name=events,proto3" json:"events,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OrderAudit) Reset() {
+	*x = OrderAudit{}
+	mi := &file_api_lab_v1_lab_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrderAudit) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrderAudit) ProtoMessage() {}
+
+func (x *OrderAudit) ProtoReflect() protoreflect.Message {
+	mi := &file_api_lab_v1_lab_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OrderAudit.ProtoReflect.Descriptor instead.
+func (*OrderAudit) Descriptor() ([]byte, []int) {
+	return file_api_lab_v1_lab_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *OrderAudit) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *OrderAudit) GetEvents() []*AuditEvent {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
 var File_api_lab_v1_lab_proto protoreflect.FileDescriptor
 
 const file_api_lab_v1_lab_proto_rawDesc = "" +
 	"\n" +
-	"\x14api/lab/v1/lab.proto\x12\x06lab.v1\"\x0f\n" +
+	"\x14api/lab/v1/lab.proto\x12\x06lab.v1\x1a\x1cgoogle/protobuf/struct.proto\"\x0f\n" +
 	"\rHealthRequest\"(\n" +
 	"\x0eHealthResponse\x12\x16\n" +
-	"\x06status\x18\x01 \x01(\tR\x06status2F\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\"(\n" +
+	"\x12SubmitPanelRequest\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\",\n" +
+	"\x0fGetPanelRequest\x12\x19\n" +
+	"\bpanel_id\x18\x01 \x01(\tR\apanelId\"\xde\x01\n" +
+	"\vPanelStatus\x12\x19\n" +
+	"\bpanel_id\x18\x01 \x01(\tR\apanelId\x12\x14\n" +
+	"\x05state\x18\x02 \x01(\tR\x05state\x12\x19\n" +
+	"\border_id\x18\x03 \x01(\tR\aorderId\x127\n" +
+	"\n" +
+	"extraction\x18\x04 \x01(\v2\x17.google.protobuf.StructR\n" +
+	"extraction\x123\n" +
+	"\bdecision\x18\x05 \x01(\v2\x17.google.protobuf.StructR\bdecision\x12\x15\n" +
+	"\x06llm_ms\x18\x06 \x01(\x01R\x05llmMs\"1\n" +
+	"\x14GetOrderAuditRequest\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\"\x8a\x01\n" +
+	"\n" +
+	"AuditEvent\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x14\n" +
+	"\x05actor\x18\x02 \x01(\tR\x05actor\x12\x1f\n" +
+	"\voccurred_at\x18\x03 \x01(\tR\n" +
+	"occurredAt\x121\n" +
+	"\adetails\x18\x04 \x01(\v2\x17.google.protobuf.StructR\adetails\"S\n" +
+	"\n" +
+	"OrderAudit\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12*\n" +
+	"\x06events\x18\x02 \x03(\v2\x12.lab.v1.AuditEventR\x06events2\x83\x02\n" +
 	"\vLabOrdering\x127\n" +
-	"\x06Health\x12\x15.lab.v1.HealthRequest\x1a\x16.lab.v1.HealthResponseBBZ@github.com/zbchen0129-crypto/lab-ordering-agent/api/lab/v1;labv1b\x06proto3"
+	"\x06Health\x12\x15.lab.v1.HealthRequest\x1a\x16.lab.v1.HealthResponse\x12>\n" +
+	"\vSubmitPanel\x12\x1a.lab.v1.SubmitPanelRequest\x1a\x13.lab.v1.PanelStatus\x128\n" +
+	"\bGetPanel\x12\x17.lab.v1.GetPanelRequest\x1a\x13.lab.v1.PanelStatus\x12A\n" +
+	"\rGetOrderAudit\x12\x1c.lab.v1.GetOrderAuditRequest\x1a\x12.lab.v1.OrderAuditBBZ@github.com/zbchen0129-crypto/lab-ordering-agent/api/lab/v1;labv1b\x06proto3"
 
 var (
 	file_api_lab_v1_lab_proto_rawDescOnce sync.Once
@@ -124,19 +490,36 @@ func file_api_lab_v1_lab_proto_rawDescGZIP() []byte {
 	return file_api_lab_v1_lab_proto_rawDescData
 }
 
-var file_api_lab_v1_lab_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_api_lab_v1_lab_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_api_lab_v1_lab_proto_goTypes = []any{
-	(*HealthRequest)(nil),  // 0: lab.v1.HealthRequest
-	(*HealthResponse)(nil), // 1: lab.v1.HealthResponse
+	(*HealthRequest)(nil),        // 0: lab.v1.HealthRequest
+	(*HealthResponse)(nil),       // 1: lab.v1.HealthResponse
+	(*SubmitPanelRequest)(nil),   // 2: lab.v1.SubmitPanelRequest
+	(*GetPanelRequest)(nil),      // 3: lab.v1.GetPanelRequest
+	(*PanelStatus)(nil),          // 4: lab.v1.PanelStatus
+	(*GetOrderAuditRequest)(nil), // 5: lab.v1.GetOrderAuditRequest
+	(*AuditEvent)(nil),           // 6: lab.v1.AuditEvent
+	(*OrderAudit)(nil),           // 7: lab.v1.OrderAudit
+	(*structpb.Struct)(nil),      // 8: google.protobuf.Struct
 }
 var file_api_lab_v1_lab_proto_depIdxs = []int32{
-	0, // 0: lab.v1.LabOrdering.Health:input_type -> lab.v1.HealthRequest
-	1, // 1: lab.v1.LabOrdering.Health:output_type -> lab.v1.HealthResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	8, // 0: lab.v1.PanelStatus.extraction:type_name -> google.protobuf.Struct
+	8, // 1: lab.v1.PanelStatus.decision:type_name -> google.protobuf.Struct
+	8, // 2: lab.v1.AuditEvent.details:type_name -> google.protobuf.Struct
+	6, // 3: lab.v1.OrderAudit.events:type_name -> lab.v1.AuditEvent
+	0, // 4: lab.v1.LabOrdering.Health:input_type -> lab.v1.HealthRequest
+	2, // 5: lab.v1.LabOrdering.SubmitPanel:input_type -> lab.v1.SubmitPanelRequest
+	3, // 6: lab.v1.LabOrdering.GetPanel:input_type -> lab.v1.GetPanelRequest
+	5, // 7: lab.v1.LabOrdering.GetOrderAudit:input_type -> lab.v1.GetOrderAuditRequest
+	1, // 8: lab.v1.LabOrdering.Health:output_type -> lab.v1.HealthResponse
+	4, // 9: lab.v1.LabOrdering.SubmitPanel:output_type -> lab.v1.PanelStatus
+	4, // 10: lab.v1.LabOrdering.GetPanel:output_type -> lab.v1.PanelStatus
+	7, // 11: lab.v1.LabOrdering.GetOrderAudit:output_type -> lab.v1.OrderAudit
+	8, // [8:12] is the sub-list for method output_type
+	4, // [4:8] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_api_lab_v1_lab_proto_init() }
@@ -150,7 +533,7 @@ func file_api_lab_v1_lab_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_lab_v1_lab_proto_rawDesc), len(file_api_lab_v1_lab_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
