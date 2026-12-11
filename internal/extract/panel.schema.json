@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "patient_id": {"type": "string"},
+    "draw_date": {"type": "string"},
+    "age_years": {"type": "integer"},
+    "sex": {"type": "string", "enum": ["female", "male", "unknown"]},
+    "fasting": {"type": "string", "enum": ["yes", "no", "unknown"]},
+    "items": {"type": "array", "items": {"type": "string", "enum": ["CBC", "CBC_DIFF", "BMP", "LIPID", "HBA1C", "TSH", "TSH_REFLEX", "UA"]}},
+    "issues": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["patient_id", "draw_date", "age_years", "sex", "fasting", "items", "issues"]
+}

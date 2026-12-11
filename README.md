@@ -36,3 +36,14 @@ go vet ./...
 ## 设计取舍
 
 Mock LIS 单独运行并拥有自己的订单表。重复投递使用同一订单 ID；PostgreSQL 主键保证并发写入的一致性。Agent 和 LIS 在 Compose 中共享 Postgres 实例，分别持久化工作流状态和实际收单回执。API Key 由 Compose 从环境传入，`.env` 已加入 Git 忽略规则。
+
+## P1 提取
+
+提取器使用 LangChainGo 调用 OpenAI，固定的默认模型是 `gpt-4.1-mini-2025-04-14`。发送给模型的严格 JSON Schema 也用于校验返回结果，重复检验项目保留给规则引擎判断。单元测试通过替身验证请求结构及异常响应。真实模型准确率和延迟待实测。
+
+```bash
+mkdir -p runs
+go run ./cmd/lab-fixtures -split dev > runs/dev.jsonl
+```
+
+两份数据由不同种子生成。开发只读取 `dev`，最终验收才使用 `held-out` 和 `-final-acceptance`。开发生成器实测输出 150 份，测试核对其中 22 份歧义样本和 15 份重复样本。
