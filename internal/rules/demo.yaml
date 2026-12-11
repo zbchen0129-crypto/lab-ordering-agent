@@ -1,5 +1,5 @@
 # Synthetic ordering policy for portfolio fixtures.
-version: demo-v1
+version: demo-v2
 required_fields: [patient_id, draw_date, items]
 supported: [CBC, CBC_DIFF, BMP, LIPID, HBA1C, TSH, TSH_REFLEX, UA]
 duplicate_decision: reject
@@ -7,6 +7,9 @@ conflicts:
   - [CBC, CBC_DIFF]
   - [TSH, TSH_REFLEX]
 fasting_required: [LIPID]
+fasting_review:
+  unknown: Fasting status is missing or unconfirmed. Confirm it before approval.
+  "no": Explicitly nonfasting. Resolve the collection requirement before approval.
 references:
   TSH:
     - {min_age: 0, max_age: 17, sex: any, profile: demo-tsh-pediatric}

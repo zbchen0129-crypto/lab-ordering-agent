@@ -63,3 +63,7 @@ python3 scripts/verify-workflow.py
 验证脚本覆盖自动下单、三种审核动作、审批前重新校验、封禁冲突组合以及并发重复单。实际抢占测试中，同患者同采集日的 12 个并发请求只落了一张订单，其余 11 个被拦截。按 `/v1/orders/{order_id}/audit` 可以查询收单事件、原始提取、规则判定、审核人和 LIS 回执。
 
 审核和待投递订单在数据库事务中创建。LIS 使用稳定订单 ID 接收请求，工作进程会按退避重试。Cloud 集成测试发现代理拦截了 Compose 内部的 LIS 请求，配置中的 `NO_PROXY` 列出该内部主机。
+
+## P4 反馈记录
+
+本地合成审核演练提交了一条 `synthetic-feedback` 的驳回反馈，并从 `reviews` 表读回理由。审核者指出，同一条 `fasting_confirmation` 原因无法区分未声明空腹和明确未空腹。策略从 `demo-v1` 更新为 `demo-v2`，分别使用 `fasting_unconfirmed` 和 `nonfasting_declared`，并为审核者显示不同的处理提示。两种情况都继续进入人工队列。历史判定保留策略版本和原始原因。

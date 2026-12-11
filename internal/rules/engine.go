@@ -56,6 +56,7 @@ type Engine struct {
 	DuplicateDecision Outcome                    `yaml:"duplicate_decision"`
 	Conflicts         [][]string                 `yaml:"conflicts"`
 	FastingRequired   []string                   `yaml:"fasting_required"`
+	FastingReview     map[string]string          `yaml:"fasting_review"`
 	References        map[string][]referenceRule `yaml:"references"`
 }
 
@@ -87,6 +88,10 @@ func Load(data []byte) (*Engine, error) {
 		if !slices.Contains(engine.Supported, item) {
 			return nil, fmt.Errorf("unknown fasting item %s", item)
 		}
+	}
+	if len(engine.FastingRequired) > 0 &&
+		(engine.FastingReview["unknown"] == "" || engine.FastingReview["no"] == "") {
+		return nil, fmt.Errorf("fasting rules require reviewer guidance for unknown and no")
 	}
 	for item, profiles := range engine.References {
 		if !slices.Contains(engine.Supported, item) || len(profiles) == 0 {
@@ -147,7 +152,11 @@ func (engine *Engine) Decide(panel extract.Panel, previousItems []string) Decisi
 			add(engine.DuplicateDecision, "duplicate_existing_order", item)
 		}
 		if slices.Contains(engine.FastingRequired, item) && panel.Fasting != "yes" {
-			add(Review, "fasting_confirmation", item)
+			if panel.Fasting == "no" {
+				add(Review, "nonfasting_declared", item+": "+engine.FastingReview["no"])
+			} else {
+				add(Review, "fasting_unconfirmed", item+": "+engine.FastingReview["unknown"])
+			}
 		}
 		if profiles := engine.References[item]; len(profiles) > 0 {
 			index := slices.IndexFunc(profiles, func(r referenceRule) bool {
