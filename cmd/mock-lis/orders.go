@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 var identifier = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$`)
@@ -28,11 +27,16 @@ type order struct {
 	ReceivedAt time.Time `json:"received_at"`
 }
 
-type lis struct {
-	pool *pgxpool.Pool
+type database interface {
+	Ping(context.Context) error
+	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
-func newHandler(pool *pgxpool.Pool) http.Handler {
+type lis struct {
+	pool database
+}
+
+func newHandler(pool database) http.Handler {
 	mux := http.NewServeMux()
 	service := lis{pool}
 	mux.HandleFunc("GET /healthz", service.health)

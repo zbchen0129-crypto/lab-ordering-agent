@@ -61,6 +61,7 @@ func (*HealthRequest) Descriptor() ([]byte, []int) {
 type HealthResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	Extractor     string                 `protobuf:"bytes,2,opt,name=extractor,proto3" json:"extractor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -98,6 +99,13 @@ func (*HealthResponse) Descriptor() ([]byte, []int) {
 func (x *HealthResponse) GetStatus() string {
 	if x != nil {
 		return x.Status
+	}
+	return ""
+}
+
+func (x *HealthResponse) GetExtractor() string {
+	if x != nil {
+		return x.Extractor
 	}
 	return ""
 }
@@ -198,6 +206,7 @@ type PanelStatus struct {
 	Extraction    *structpb.Struct       `protobuf:"bytes,4,opt,name=extraction,proto3" json:"extraction,omitempty"`
 	Decision      *structpb.Struct       `protobuf:"bytes,5,opt,name=decision,proto3" json:"decision,omitempty"`
 	LlmMs         float64                `protobuf:"fixed64,6,opt,name=llm_ms,json=llmMs,proto3" json:"llm_ms,omitempty"`
+	Extractor     string                 `protobuf:"bytes,7,opt,name=extractor,proto3" json:"extractor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -272,6 +281,13 @@ func (x *PanelStatus) GetLlmMs() float64 {
 		return x.LlmMs
 	}
 	return 0
+}
+
+func (x *PanelStatus) GetExtractor() string {
+	if x != nil {
+		return x.Extractor
+	}
+	return ""
 }
 
 type GetOrderAuditRequest struct {
@@ -443,13 +459,14 @@ var File_api_lab_v1_lab_proto protoreflect.FileDescriptor
 const file_api_lab_v1_lab_proto_rawDesc = "" +
 	"\n" +
 	"\x14api/lab/v1/lab.proto\x12\x06lab.v1\x1a\x1cgoogle/protobuf/struct.proto\"\x0f\n" +
-	"\rHealthRequest\"(\n" +
+	"\rHealthRequest\"F\n" +
 	"\x0eHealthResponse\x12\x16\n" +
-	"\x06status\x18\x01 \x01(\tR\x06status\"(\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1c\n" +
+	"\textractor\x18\x02 \x01(\tR\textractor\"(\n" +
 	"\x12SubmitPanelRequest\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\",\n" +
 	"\x0fGetPanelRequest\x12\x19\n" +
-	"\bpanel_id\x18\x01 \x01(\tR\apanelId\"\xde\x01\n" +
+	"\bpanel_id\x18\x01 \x01(\tR\apanelId\"\xfc\x01\n" +
 	"\vPanelStatus\x12\x19\n" +
 	"\bpanel_id\x18\x01 \x01(\tR\apanelId\x12\x14\n" +
 	"\x05state\x18\x02 \x01(\tR\x05state\x12\x19\n" +
@@ -458,7 +475,8 @@ const file_api_lab_v1_lab_proto_rawDesc = "" +
 	"extraction\x18\x04 \x01(\v2\x17.google.protobuf.StructR\n" +
 	"extraction\x123\n" +
 	"\bdecision\x18\x05 \x01(\v2\x17.google.protobuf.StructR\bdecision\x12\x15\n" +
-	"\x06llm_ms\x18\x06 \x01(\x01R\x05llmMs\"1\n" +
+	"\x06llm_ms\x18\x06 \x01(\x01R\x05llmMs\x12\x1c\n" +
+	"\textractor\x18\a \x01(\tR\textractor\"1\n" +
 	"\x14GetOrderAuditRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\"\x8a\x01\n" +
 	"\n" +

@@ -22,7 +22,7 @@ def call(base, route, data=None, form=False):
         )
         data = urlencode(data).encode() if form else json.dumps(data).encode()
     try:
-        with urlopen(Request(base + route, data, headers), timeout=10) as response:
+        with urlopen(Request(base + route, data, headers), timeout=45) as response:
             body = response.read().decode()
             return response.status, (
                 json.loads(body) if response.headers.get_content_type() == "application/json"

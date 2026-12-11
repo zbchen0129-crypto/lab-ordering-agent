@@ -3,3 +3,5 @@
 !.env.example
 coverage.out
 runs/
+
+__pycache__/

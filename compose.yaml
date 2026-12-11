@@ -39,6 +39,7 @@ services:
       MOCK_LIS_URL: http://mock-lis:3000
       NO_PROXY: "mock-lis,localhost,127.0.0.1,${NO_PROXY:-}"
       LAB_EXTRACTOR: ${LAB_EXTRACTOR:-openai}
+      LAB_TRACE_STDOUT: ${LAB_TRACE_STDOUT:-false}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini-2025-04-14}
     ports:

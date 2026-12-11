@@ -13,7 +13,10 @@ service LabOrdering {
 }
 
 message HealthRequest {}
-message HealthResponse { string status = 1; }
+message HealthResponse {
+  string status = 1;
+  string extractor = 2;
+}
 
 message SubmitPanelRequest { string text = 1; }
 message GetPanelRequest { string panel_id = 1; }
@@ -25,6 +28,7 @@ message PanelStatus {
   google.protobuf.Struct extraction = 4;
   google.protobuf.Struct decision = 5;
   double llm_ms = 6;
+  string extractor = 7;
 }
 
 message GetOrderAuditRequest { string order_id = 1; }

@@ -13,12 +13,17 @@ import (
 	"github.com/jackc/pgx/v5"
 	labv1 "github.com/zbchen0129-crypto/lab-ordering-agent/api/lab/v1"
 	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/store"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
 func (s *Server) SubmitPanel(ctx context.Context, req *labv1.SubmitPanelRequest) (*labv1.PanelStatus, error) {
+	tracer := otel.Tracer("lab/workflow")
+	ctx, span := tracer.Start(ctx, "panel.submit")
+	defer span.End()
 	input := strings.TrimSpace(req.GetText())
 	if len(input) == 0 || len(input) > 16<<10 {
 		return nil, status.Error(codes.InvalidArgument, "panel text must be 1 to 16384 bytes")
@@ -30,11 +35,22 @@ func (s *Server) SubmitPanel(ctx context.Context, req *labv1.SubmitPanelRequest)
 	if err != nil {
 		return nil, failure("persist input", err)
 	}
-	result, extractErr := s.Extractor.Extract(ctx, input)
+	span.SetAttributes(attribute.String("lab.panel_id", id))
+	extraction, extractionSpan := tracer.Start(ctx, "panel.extract")
+	result, extractErr := s.Extractor.Extract(extraction, input)
+	extractionSpan.SetAttributes(attribute.String("lab.extractor", result.Model),
+		attribute.Float64("lab.llm_ms", float64(result.LLMTime)/float64(time.Millisecond)))
+	if extractErr != nil {
+		extractionSpan.RecordError(extractErr)
+	}
+	extractionSpan.End()
 	// Preserve an auditable outcome even if the client disconnects during extraction.
 	persist, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
-	if err := s.Workflow.Complete(persist, id, result, extractErr); err != nil {
+	validate, validationSpan := tracer.Start(persist, "panel.validate_and_persist")
+	err = s.Workflow.Complete(validate, id, result, extractErr)
+	validationSpan.End()
+	if err != nil {
 		return nil, failure("persist extraction and decision", err)
 	}
 	panel, err := s.Workflow.Status(persist, id)
@@ -42,14 +58,20 @@ func (s *Server) SubmitPanel(ctx context.Context, req *labv1.SubmitPanelRequest)
 		return nil, failure("query panel", err)
 	}
 	if panel.OrderID != "" {
-		if _, err := s.Workflow.Deliver(persist, s.LIS, panel.OrderID); err != nil {
+		deliver, deliverySpan := tracer.Start(persist, "panel.deliver")
+		_, err := s.Workflow.Deliver(deliver, s.LIS, panel.OrderID)
+		deliverySpan.End()
+		if err != nil {
 			slog.WarnContext(ctx, "immediate LIS attempt deferred", "order_id", panel.OrderID)
 		}
 		if panel, err = s.Workflow.Status(persist, id); err != nil {
 			return nil, failure("query delivery status", err)
 		}
 	}
-	return response(panel, result.LLMTime)
+	span.SetAttributes(attribute.String("lab.state", panel.State))
+	slog.DebugContext(ctx, "panel processed", "panel_id", id, "state", panel.State,
+		"trace_id", span.SpanContext().TraceID().String())
+	return response(panel, result.LLMTime, result.Model)
 }
 
 func (s *Server) GetPanel(ctx context.Context, req *labv1.GetPanelRequest) (*labv1.PanelStatus, error) {
@@ -63,7 +85,7 @@ func (s *Server) GetPanel(ctx context.Context, req *labv1.GetPanelRequest) (*lab
 	if err != nil {
 		return nil, failure("query panel", err)
 	}
-	return response(panel, 0)
+	return response(panel, 0, "")
 }
 
 func (s *Server) GetOrderAudit(ctx context.Context, req *labv1.GetOrderAuditRequest) (*labv1.OrderAudit, error) {
@@ -92,7 +114,7 @@ func (s *Server) GetOrderAudit(ctx context.Context, req *labv1.GetOrderAuditRequ
 	return output, nil
 }
 
-func response(panel store.Status, elapsed time.Duration) (*labv1.PanelStatus, error) {
+func response(panel store.Status, elapsed time.Duration, model string) (*labv1.PanelStatus, error) {
 	extraction, err := protobufJSON(panel.Extraction)
 	if err != nil {
 		return nil, failure("decode panel extraction", err)
@@ -104,6 +126,7 @@ func response(panel store.Status, elapsed time.Duration) (*labv1.PanelStatus, er
 	return &labv1.PanelStatus{
 		PanelId: panel.PanelID, State: panel.State, OrderId: panel.OrderID,
 		Extraction: extraction, Decision: decision, LlmMs: float64(elapsed) / float64(time.Millisecond),
+		Extractor: model,
 	}, nil
 }
 

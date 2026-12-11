@@ -15,12 +15,23 @@ type Database interface {
 	Ping(context.Context) error
 }
 
+type Workflow interface {
+	Receive(context.Context, string) (string, error)
+	Complete(context.Context, string, extract.Result, error) error
+	Status(context.Context, string) (store.Status, error)
+	Deliver(context.Context, store.LIS, string) (bool, error)
+	Audit(context.Context, string) ([]store.Event, error)
+	Pending(context.Context) ([]store.Review, error)
+	Review(context.Context, string, string, string, string, *extract.Panel) error
+}
+
 type Server struct {
 	labv1.UnimplementedLabOrderingServer
-	DB        Database
-	Workflow  store.Workflow
-	Extractor extract.Extractor
-	LIS       store.LIS
+	DB             Database
+	Workflow       Workflow
+	Extractor      extract.Extractor
+	ExtractorLabel string
+	LIS            store.LIS
 }
 
 func (s *Server) Health(ctx context.Context, _ *labv1.HealthRequest) (*labv1.HealthResponse, error) {
@@ -29,5 +40,5 @@ func (s *Server) Health(ctx context.Context, _ *labv1.HealthRequest) (*labv1.Hea
 	if err := s.DB.Ping(check); err != nil {
 		return nil, status.Error(codes.Unavailable, "database unavailable")
 	}
-	return &labv1.HealthResponse{Status: "ok"}, nil
+	return &labv1.HealthResponse{Status: "ok", Extractor: s.ExtractorLabel}, nil
 }

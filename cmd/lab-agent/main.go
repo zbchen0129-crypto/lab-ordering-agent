@@ -20,6 +20,12 @@ import (
 	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/rules"
 	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/service"
 	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/store"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/exporters/stdout/stdouttrace"
+	"go.opentelemetry.io/otel/propagation"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -70,6 +76,15 @@ func checkGRPC(address string) error {
 func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	tracing, err := initTracing()
+	if err != nil {
+		return err
+	}
+	defer func() {
+		shutdown, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		_ = tracing.Shutdown(shutdown)
+	}()
 	startup, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 	db, err := store.Open(startup, os.Getenv("DATABASE_URL"))
@@ -82,13 +97,13 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	extractor, err := loadExtractor()
+	extractor, label, err := loadExtractor()
 	if err != nil {
 		return err
 	}
 	svc := &service.Server{
 		DB: db, Workflow: store.Workflow{Pool: db, Rules: engine},
-		Extractor: extractor, LIS: store.LIS{
+		Extractor: extractor, ExtractorLabel: label, LIS: store.LIS{
 			BaseURL: os.Getenv("MOCK_LIS_URL"), Client: &http.Client{Timeout: 2 * time.Second},
 		},
 	}
@@ -99,12 +114,13 @@ func run() error {
 		return err
 	}
 	defer listener.Close()
-	grpcServer := grpc.NewServer()
+	grpcServer := grpc.NewServer(grpc.StatsHandler(otelgrpc.NewServerHandler()))
 	defer grpcServer.Stop()
 	labv1.RegisterLabOrderingServer(grpcServer, svc)
 
 	conn, err := grpc.NewClient(
 		"127.0.0.1:50051", grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 	)
 	if err != nil {
 		return err
@@ -118,7 +134,7 @@ func run() error {
 	svc.AttachReviews(mux)
 	mux.Handle("/", gateway)
 	httpServer := &http.Server{
-		Addr: ":3000", Handler: mux, ReadHeaderTimeout: 5 * time.Second,
+		Addr: ":3000", Handler: otelhttp.NewHandler(mux, "lab.http"), ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout: 15 * time.Second, WriteTimeout: 45 * time.Second, IdleTimeout: time.Minute,
 	}
 
@@ -151,23 +167,38 @@ func loadRules() (*rules.Engine, error) {
 	return rules.Load(data)
 }
 
-func loadExtractor() (extract.Extractor, error) {
+func loadExtractor() (extract.Extractor, string, error) {
 	switch os.Getenv("LAB_EXTRACTOR") {
 	case "fixture":
-		return fixtures.Extractor{}, nil
+		return fixtures.Extractor{}, "synthetic-fixture", nil
 	case "", "openai":
 		model, err := extract.FromEnvironment(nil)
 		if errors.Is(err, extract.ErrUnavailable) {
 			slog.Info("panel extraction requires configuration")
-			return nil, nil
+			return nil, "unconfigured", nil
 		}
+		if err != nil {
+			return nil, "", err
+		}
+		return model, "openai", nil
+	default:
+		return nil, "", errors.New("LAB_EXTRACTOR must be openai or fixture")
+	}
+}
+
+func initTracing() (*sdktrace.TracerProvider, error) {
+	options := []sdktrace.TracerProviderOption{sdktrace.WithSampler(sdktrace.NeverSample())}
+	if os.Getenv("LAB_TRACE_STDOUT") == "true" {
+		exporter, err := stdouttrace.New(stdouttrace.WithWriter(os.Stderr))
 		if err != nil {
 			return nil, err
 		}
-		return model, nil
-	default:
-		return nil, errors.New("LAB_EXTRACTOR must be openai or fixture")
+		options = []sdktrace.TracerProviderOption{sdktrace.WithBatcher(exporter)}
 	}
+	provider := sdktrace.NewTracerProvider(options...)
+	otel.SetTracerProvider(provider)
+	otel.SetTextMapPropagator(propagation.TraceContext{})
+	return provider, nil
 }
 
 func deliver(ctx context.Context, svc *service.Server) {

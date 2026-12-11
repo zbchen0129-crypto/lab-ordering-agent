@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/extract"
 	"github.com/zbchen0129-crypto/lab-ordering-agent/internal/rules"
 )
@@ -20,8 +19,14 @@ var (
 	ErrNeedsChanges  = errors.New("resolve the remaining rule findings before approval")
 )
 
+type Database interface {
+	Begin(context.Context) (pgx.Tx, error)
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
+}
+
 type Workflow struct {
-	Pool  *pgxpool.Pool
+	Pool  Database
 	Rules *rules.Engine
 }
 
